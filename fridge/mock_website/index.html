@@ -1,0 +1,234 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Grocery | Shopping Agent</title>
+    <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+
+<header class="topbar">
+    <div class="brand">
+        <div class="brand-icon">🥬</div>
+        <div>
+            <h2>Smart Grocery</h2>
+            <small>Shopping Agent</small>
+        </div>
+    </div>
+    <div class="connection">
+        <span class="dot" id="connectionDot"></span>
+        <span id="connectionText">Connecting...</span>
+    </div>
+</header>
+
+<div class="layout">
+    <aside class="sidebar">
+        <h3>MENU</h3>
+        <button class="nav-btn active" data-page="dashboard">🏠 Dashboard</button>
+        <button class="nav-btn" data-page="ideal">🎯 Ideal Inventory</button>
+        <button class="nav-btn" data-page="shopping">🛍️ Shopping List</button>
+        <button class="nav-btn" data-page="comparison">💰 Price Comparison</button>
+        <button class="nav-btn" data-page="cart">🛒 My Cart</button>
+        <button class="nav-btn" data-page="orders">📦 Order History</button>
+
+        <div class="household">
+            <small>HOUSEHOLD ID</small>
+            <strong id="householdDisplay">HOME001</strong>
+            <small>SMART FRIDGE INTEGRATION</small>
+        </div>
+    </aside>
+
+    <main class="content">
+
+        <!-- DASHBOARD -->
+        <section class="page active" id="dashboard">
+            <div class="page-heading">
+                <div>
+                    <p class="eyebrow">SMART FRIDGE INTEGRATION</p>
+                    <h1>Grocery Dashboard</h1>
+                    <p>Manage missing ingredients and compare grocery prices.</p>
+                </div>
+                <button class="primary-btn" onclick="loadDashboard()">↻ Refresh</button>
+            </div>
+
+            <div class="stats">
+                <div class="stat-card">
+                    <span>📦</span>
+                    <p>Inventory Items</p>
+                    <h2 id="inventoryCount">0</h2>
+                </div>
+                <div class="stat-card">
+                    <span>📝</span>
+                    <p>Shopping List Items</p>
+                    <h2 id="shoppingCount">0</h2>
+                </div>
+                <div class="stat-card">
+                    <span>🛒</span>
+                    <p>Current Cart</p>
+                    <h2 id="cartCount">0</h2>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-heading">
+                    <div>
+                        <p class="eyebrow">LIVE HOUSEHOLD STOCK</p>
+                        <h2>Fridge Inventory</h2>
+                    </div>
+                </div>
+                <div id="dashboardInventory" class="item-list">
+                    <p class="empty">Loading fridge inventory...</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- IDEAL INVENTORY -->
+        <section class="page" id="ideal">
+            <div class="page-heading">
+                <div>
+                    <p class="eyebrow">WEEKLY HOUSEHOLD PLANNING</p>
+                    <h1>Ideal Inventory</h1>
+                    <p>Set weekly grocery requirements and compare them with fridge stock.</p>
+                </div>
+                <button class="primary-btn" onclick="loadIdealInventory()">↻ Refresh</button>
+            </div>
+
+            <div class="panel">
+                <h2>Add Ideal Grocery Item</h2>
+                <p class="muted">Define how much of each grocery item your household needs every week.</p>
+
+                <div class="ideal-form">
+                    <div class="form-group">
+                        <label for="idealItemName">Item Name</label>
+                        <input id="idealItemName" type="text" placeholder="Example: Milk">
+                    </div>
+                    <div class="form-group">
+                        <label for="idealQuantity">Weekly Target Quantity</label>
+                        <input id="idealQuantity" type="number" min="0.01" step="any" placeholder="Example: 2000">
+                    </div>
+                    <div class="form-group">
+                        <label for="idealUnit">Unit</label>
+                        <select id="idealUnit">
+                            <option value="pieces">Pieces</option>
+                            <option value="kg">Kg</option>
+                            <option value="g">Grams</option>
+                            <option value="litres">Litres</option>
+                            <option value="ml">Millilitres</option>
+                            <option value="packets">Packets</option>
+                        </select>
+                    </div>
+                    <button class="primary-btn" onclick="saveIdealItem()">+ Add / Update Item</button>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h2>My Ideal Inventory</h2>
+                <p class="muted">Saved weekly household requirements.</p>
+                <div id="idealInventoryList" class="item-list">
+                    <p class="empty">Open this page to load your ideal inventory.</p>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-heading">
+                    <div>
+                        <h2>Weekly Stock Comparison</h2>
+                        <p class="muted">Compare your ideal requirements against actual fridge stock.</p>
+                    </div>
+                    <button class="secondary-btn" onclick="loadIdealComparison()">Compare Stock</button>
+                </div>
+
+                <div id="idealComparison">
+                    <p class="empty">Click Compare Stock to check missing grocery quantities.</p>
+                </div>
+
+                <div class="ideal-actions">
+                    <button class="primary-btn" onclick="addMissingToShoppingList()">
+                        Add Missing Items to Shopping List →
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- SHOPPING LIST -->
+        <section class="page" id="shopping">
+            <div class="page-heading">
+                <div>
+                    <p class="eyebrow">YOUR WEEKLY NEEDS</p>
+                    <h1>Shopping List</h1>
+                    <p>Items required by your household.</p>
+                </div>
+                <button class="primary-btn" onclick="loadShoppingList()">↻ Refresh</button>
+            </div>
+
+            <div class="panel">
+                <div id="shoppingList" class="item-list">
+                    <p class="empty">Loading shopping list...</p>
+                </div>
+                <button class="primary-btn" onclick="navigateTo('comparison')">Compare Prices →</button>
+            </div>
+        </section>
+
+        <!-- PRICE COMPARISON -->
+        <section class="page" id="comparison">
+            <div class="page-heading">
+                <div>
+                    <p class="eyebrow">SAVE MORE</p>
+                    <h1>Platform Price Comparison</h1>
+                    <p>Compare simulated prices across grocery platforms.</p>
+                </div>
+                <button class="primary-btn" onclick="loadComparison()">↻ Compare</button>
+            </div>
+
+            <div class="notice">
+                Demo mode: prices and offers are simulated and are not live marketplace prices.
+            </div>
+
+            <div id="comparisonResults" class="platform-grid">
+                <p class="empty">Click Compare to load prices.</p>
+            </div>
+        </section>
+
+        <!-- CART -->
+        <section class="page" id="cart">
+            <div class="page-heading">
+                <div>
+                    <p class="eyebrow">REVIEW BEFORE APPROVAL</p>
+                    <h1>My Shopping Cart</h1>
+                    <p>Review your selected platform and estimated total.</p>
+                </div>
+            </div>
+
+            <div class="panel" id="cartContent">
+                <p class="empty">Your cart is empty.</p>
+            </div>
+        </section>
+
+        <!-- ORDER HISTORY -->
+        <section class="page" id="orders">
+            <div class="page-heading">
+                <div>
+                    <p class="eyebrow">PURCHASE RECORDS</p>
+                    <h1>Order History</h1>
+                    <p>View your saved cart decisions.</p>
+                </div>
+                <button class="primary-btn" onclick="loadOrders()">↻ Refresh</button>
+            </div>
+
+            <div class="panel">
+                <div id="orderHistory">
+                    <p class="empty">Loading orders...</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="./script.js"></script>
+</body>
+</html>
